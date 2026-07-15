@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="tr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>فَعَلَ — Mazi Çekim Oyunu</title>
+<meta name="description" content="Arapça mazi fiil çekimini 500 fiil ve 14 sîga ile alıştırma oyunu">
+<meta name="theme-color" content="#182422">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="فَعَلَ">
+<style>
+  :root{
+    --ink:#182422;
+    --ink-2:#213330;
+    --ink-3:#2b3f3b;
+    --paper:#e9e1cd;
+    --paper-dim:#cdc3a4;
+    --patina:#4fa08c;
+    --patina-dim:#3a7a6b;
+    --rubrication:#c1502e;
+    --gold:#c9a227;
+    --font-latin-display: Georgia, "Iowan Old Style", "Times New Roman", serif;
+    --font-latin-ui: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
+    --font-arabic: "Noto Naskh Arabic", "Traditional Arabic", "Geeza Pro", "Scheherazade New", serif;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:var(--ink);
+    color:var(--paper);
+    font-family:var(--font-latin-ui);
+    min-height:100vh;
+    min-height:100dvh;
+  }
+
+  .zigzag{
+    height:14px;
+    background:
+      repeating-linear-gradient(135deg, transparent 0 6px, rgba(201,162,39,.35) 6px 7px, transparent 7px 13px),
+      repeating-linear-gradient(45deg, transparent 0 6px, rgba(79,160,140,.35) 6px 7px, transparent 7px 13px);
+    background-color:var(--ink-2);
+    border-top:1px solid rgba(233,225,205,.12);
+    border-bottom:1px solid rgba(233,225,205,.12);
+  }
+
+  .stage{
+    max-width:980px;
+    margin:0 auto;
+    padding:32px 20px 64px;
+    display:flex;
+    flex-direction:column;
+    gap:24px;
+  }
+
+  .masthead{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+  .wordmark{ display:flex; align-items:baseline; gap:14px; }
+  .wordmark .glyph{ font-family:var(--font-arabic); font-size:2.6rem; line-height:1; color:var(--paper); }
+  .wordmark .subtitle{ font-family:var(--font-latin-display); font-size:1rem; color:var(--paper-dim); letter-spacing:.02em; }
+  .eyebrow{ font-family:var(--font-latin-ui); font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; color:var(--patina); display:block; margin-bottom:2px; }
+
+  .statline{ display:flex; gap:22px; flex-wrap:wrap; font-variant-numeric:tabular-nums; font-size:.85rem; color:var(--paper-dim); }
+  .statline strong{ color:var(--paper); font-weight:600; }
+  .statline .flame{ color:var(--gold); }
+
+  .progress-track{ height:5px; border-radius:3px; background:var(--ink-3); overflow:hidden; }
+  .progress-fill{ height:100%; background:linear-gradient(90deg, var(--patina-dim), var(--patina)); width:0%; transition:width .4s ease; }
+  @media (prefers-reduced-motion:reduce){ .progress-fill{transition:none;} }
+
+  .layout{ display:grid; grid-template-columns:1.15fr .85fr; gap:22px; align-items:start; }
+  @media (max-width:760px){ .layout{grid-template-columns:1fr;} }
+
+  .card{ background:var(--paper); color:var(--ink); border-radius:6px; padding:28px 26px; box-shadow:0 18px 40px -20px rgba(0,0,0,.55); }
+
+  .drill-root{ text-align:center; margin-bottom:6px; }
+  .drill-root .rootword{ font-family:var(--font-arabic); font-size:4.6rem; line-height:1.1; letter-spacing:.02em; }
+  .drill-root .meaning{ font-family:var(--font-latin-display); font-style:italic; color:#5a5340; font-size:1.05rem; margin-top:6px; max-width:46ch; margin-left:auto; margin-right:auto; }
+
+  .prompt{ display:flex; align-items:center; justify-content:center; gap:10px; margin:18px 0 20px; padding:12px 14px; background:rgba(27,42,46,.06); border-radius:5px; font-family:var(--font-latin-ui); font-size:.92rem; color:#3c3627; }
+  .prompt .pronoun{ font-family:var(--font-arabic); font-size:2.1rem; color:var(--ink); }
+  .prompt .instr{ color:#7a715a; }
+
+  .mode-switch{ display:flex; justify-content:center; gap:6px; margin-bottom:16px; }
+  .mode-switch button{
+    font-family:var(--font-latin-ui); font-size:.74rem; letter-spacing:.05em; text-transform:uppercase;
+    padding:6px 14px; border-radius:20px; border:1px solid #d3c9ab; background:none; color:#7a715a; cursor:pointer;
+  }
+  .mode-switch button.active{ background:var(--ink); border-color:var(--ink); color:var(--paper); }
+  .mode-switch button:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
+
+  .options{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  @media (max-width:420px){ .options{grid-template-columns:1fr;} }
+
+  .type-answer{ display:none; gap:10px; }
+  .type-answer.active{ display:flex; }
+  @media (max-width:480px){ .type-answer{ flex-direction:column; } }
+  .type-answer input{
+    flex:1; font-family:var(--font-arabic); font-size:1.9rem; padding:12px 14px;
+    border-radius:5px; border:1.5px solid #d3c9ab; background:#f4efe0; color:var(--ink);
+  }
+  .type-answer input:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
+  .type-answer input.correct{ border-color:var(--patina); background:#dcefe8; }
+  .type-answer input.wrong{ border-color:var(--rubrication); background:#f3ddd3; }
+  .type-answer button{
+    font-family:var(--font-latin-ui); font-size:.85rem; padding:0 20px; border-radius:5px;
+    border:none; background:var(--ink); color:var(--paper); cursor:pointer;
+  }
+  .type-answer button:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
+  .type-hint{ font-size:.76rem; color:#7a715a; margin-top:8px; text-align:center; display:none; }
+  .type-hint.active{ display:block; }
+
+  .opt{ font-family:var(--font-arabic); font-size:2.15rem; padding:18px 10px; border-radius:5px; border:1.5px solid #d3c9ab; background:#f4efe0; color:var(--ink); cursor:pointer; text-align:center; transition:transform .12s ease, border-color .12s ease, background .12s ease; }
+  .opt:hover{ border-color:var(--patina-dim); }
+  .opt:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
+  .opt.correct{ background:#dcefe8; border-color:var(--patina); color:#1c4a3f; }
+  .opt.wrong{ background:#f3ddd3; border-color:var(--rubrication); color:#7a2c17; }
+  .opt[disabled]{ cursor:default; }
+  @media (prefers-reduced-motion:reduce){ .opt{transition:none;} }
+
+  .feedback{ margin-top:16px; min-height:24px; font-size:.9rem; text-align:center; }
+  .feedback.ok{ color:var(--patina-dim); }
+  .feedback.bad{ color:var(--rubrication); }
+
+  .controls{ display:flex; justify-content:space-between; align-items:center; margin-top:20px; gap:10px; flex-wrap:wrap; }
+  .controls .left-controls{ display:flex; gap:10px; flex-wrap:wrap; }
+  .hintbtn{ background:none; border:1px solid #b8ad8c; color:#5a5340; font-family:var(--font-latin-ui); font-size:.78rem; letter-spacing:.04em; text-transform:uppercase; padding:7px 12px; border-radius:4px; cursor:pointer; }
+  .hintbtn:hover{ border-color:var(--gold); color:#8a6f10; }
+  .hintbtn:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
+  .nextbtn{ background:var(--ink); color:var(--paper); border:none; font-family:var(--font-latin-ui); font-size:.85rem; padding:9px 18px; border-radius:4px; cursor:pointer; opacity:0; pointer-events:none; transition:opacity .15s ease; }
+  .nextbtn.show{ opacity:1; pointer-events:auto; }
+  .nextbtn:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
+  @media (prefers-reduced-motion:reduce){ .nextbtn{transition:none;} }
+
+  .hint-panel{ margin-top:18px; padding-top:16px; border-top:1px dashed #c7bc9c; display:none; }
+  .hint-panel.open{ display:block; }
+  .hint-panel .skeleton{ display:flex; justify-content:center; gap:28px; font-family:var(--font-arabic); font-size:2.3rem; margin-bottom:10px; }
+  .hint-panel .cell{ text-align:center; }
+  .hint-panel .cell .tmpl{ color:#b3a983; font-size:1.3rem; }
+  .hint-panel .cell .root{ color:var(--patina-dim); font-weight:700; }
+  .hint-panel .note{ text-align:center; font-size:.8rem; color:#6b6350; }
+
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(9,14,13,.72);
+    display:none; align-items:center; justify-content:center;
+    padding:20px; z-index:50;
+  }
+  .modal-overlay.open{ display:flex; }
+  .modal{
+    background:var(--paper); color:var(--ink); border-radius:8px;
+    max-width:560px; width:100%; max-height:90vh; overflow-y:auto;
+    padding:26px 24px 22px;
+    box-shadow:0 30px 60px -20px rgba(0,0,0,.6);
+  }
+  .modal-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:14px; margin-bottom:4px; }
+  .modal-head h3{ font-family:var(--font-latin-display); font-size:1.15rem; margin:0; }
+  .modal-head .modal-verb{ font-family:var(--font-arabic); font-size:1.9rem; color:var(--patina-dim); }
+  .modal-close{
+    background:none; border:1px solid #c7bc9c; color:#5a5340; border-radius:4px;
+    width:30px; height:30px; line-height:1; cursor:pointer; font-size:1rem; flex:none;
+  }
+  .modal-close:hover{ border-color:var(--rubrication); color:var(--rubrication); }
+  .modal-close:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
+  .modal-cap{ font-size:.78rem; color:#7a715a; margin:2px 0 16px; }
+
+  .bina-table{ width:100%; border-collapse:collapse; overflow-x:auto; }
+  .bina-table th, .bina-table td{ border:1px solid #d8cfb2; padding:10px 6px; text-align:center; }
+  .bina-table thead th{
+    font-family:var(--font-arabic); font-size:1.05rem; background:var(--ink); color:var(--paper);
+    font-weight:400;
+  }
+  .bina-table thead th:first-child{ background:transparent; border:none; }
+  .bina-table tbody th{
+    font-family:var(--font-arabic); font-size:1.05rem; background:#f0ead6; color:#4b4530;
+    font-weight:400; white-space:nowrap;
+  }
+  .bina-table tbody td{ font-family:var(--font-arabic); font-size:1.5rem; }
+  .bina-table tbody td.empty{ color:#c7bc9c; font-size:1rem; }
+  .bina-table-wrap{ overflow-x:auto; }
+
+  .table-card h3{ font-family:var(--font-latin-display); font-size:1rem; margin:0 0 4px; color:var(--ink); }
+  .table-card .cap{ font-size:.78rem; color:#7a715a; margin-bottom:14px; }
+  .conj-table{ width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  .conj-table td{ padding:8px 4px; border-bottom:1px solid #e1d8bc; font-size:.9rem; }
+  .conj-table td.pn{ color:#7a715a; font-family:var(--font-arabic); font-size:1.1rem; width:38%; }
+  .conj-table td.ar{ font-family:var(--font-arabic); font-size:1.6rem; text-align:right; }
+  .conj-table tr.mastered td{ color:var(--patina-dim); }
+
+  .footnote{ font-size:.78rem; color:var(--paper-dim); line-height:1.6; max-width:60ch; }
+  .footnote strong{ color:var(--paper); }
+
+  .badge-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:12px; }
+  .badge-tile{
+    border:1px solid #d8cfb2; border-radius:6px; padding:14px 12px; text-align:center;
+    display:flex; flex-direction:column; align-items:center; gap:6px;
+  }
+  .badge-tile .mark{
+    width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    background:var(--ink); border:2px solid var(--gold);
+  }
+  .badge-tile .mark svg{ width:18px; height:18px; }
+  .badge-tile .title{ font-family:var(--font-latin-ui); font-size:.78rem; font-weight:600; color:#3c3627; }
+  .badge-tile .desc{ font-size:.7rem; color:#7a715a; line-height:1.4; }
+  .badge-tile.locked{ opacity:.42; }
+  .badge-tile.locked .mark{ background:none; border-color:#c7bc9c; }
+
+  .toast{
+    position:fixed; left:50%; bottom:26px; transform:translate(-50%, 20px);
+    background:var(--ink); color:var(--paper); border:1px solid var(--gold);
+    border-radius:6px; padding:12px 20px; font-family:var(--font-latin-ui); font-size:.85rem;
+    display:flex; align-items:center; gap:10px; opacity:0; pointer-events:none;
+    transition:opacity .25s ease, transform .25s ease; z-index:60; max-width:90vw;
+  }
+  .toast.show{ opacity:1; transform:translate(-50%, 0); }
+  .toast .eyebrow{ margin:0; }
+  @media (prefers-reduced-motion:reduce){ .toast{ transition:none; } }
+</style>
+</head>
+<body>
+
+<div class="zigzag"></div>
+
+<div class="stage">
+
+  <div class="masthead">
+    <div class="wordmark">
+      <span class="glyph" dir="rtl" lang="ar">فَعَلَ</span>
+      <div>
+        <span class="eyebrow">Arapça Mazi Çekim Alıştırması</span>
+        <span class="subtitle">Kalıbı gör, kökü tanı, çek.</span>
+      </div>
+    </div>
+    <div class="statline">
+      <span>Öğrenilen fiil <strong id="masteredCount">0</strong>/<span id="totalVerbs">500</span></span>
+      <span class="flame">Seri <strong id="streak">0</strong> <span style="opacity:.55">(en iyi <strong id="bestStreak">0</strong>)</span></span>
+      <span>Doğru <strong id="scoreCorrect">0</strong>/<span id="scoreTotal">0</span></span>
+    </div>
+  </div>
+
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+  <div class="layout">
+    <div class="card drill-card">
+      <div class="drill-root">
+        <div class="rootword" dir="rtl" lang="ar" id="verbWord">—</div>
+        <div class="meaning" id="verbMeaning">—</div>
+      </div>
+
+      <div class="prompt">
+        <span class="pronoun" dir="rtl" lang="ar" id="pronounAr">—</span>
+        <span class="instr" id="pronounGloss">—</span>
+      </div>
+
+      <div class="mode-switch" role="group" aria-label="Cevap modu">
+        <button type="button" id="modeChoice" class="active">Çoktan seçmeli</button>
+        <button type="button" id="modeType">Yazarak</button>
+      </div>
+
+      <div class="options" id="options" dir="rtl"></div>
+
+      <form class="type-answer" id="typeAnswer" dir="rtl">
+        <input type="text" id="typeInput" lang="ar" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Maziyi yaz…">
+        <button type="submit">Kontrol et</button>
+      </form>
+      <div class="type-hint" id="typeHint">Harekesiz yazabilirsin (كتبت de كَتَبْتُ de kabul edilir).</div>
+
+      <div class="feedback" id="feedback"></div>
+
+      <div class="controls">
+        <div class="left-controls">
+          <button class="hintbtn" id="hintToggle" type="button">İpucu: kalıbı göster</button>
+          <button class="hintbtn" id="binaToggle" type="button">Bina tablosunu göster</button>
+          <button class="hintbtn" id="badgesToggle" type="button">Rozetlerim (0/13)</button>
+        </div>
+        <button class="nextbtn" id="nextBtn" type="button">Sonraki fiil →</button>
+      </div>
+
+      <div class="hint-panel" id="hintPanel">
+        <div class="skeleton" dir="rtl" id="skeleton"></div>
+        <div class="note" id="hintNote"></div>
+      </div>
+    </div>
+
+    <div class="card table-card">
+      <h3>Tam çekim tablosu</h3>
+      <div class="cap">Bu fiil için doğru bildiğin şahıslar birikir</div>
+      <table class="conj-table" id="conjTable"></table>
+    </div>
+  </div>
+
+  <div class="footnote">
+    <strong>Kaynak:</strong> ~500 sahih (düzenli) fiil kökü, kaikki.org'un İngilizce Wiktionary tabanlı Arapça veri setinden otomatik çekildi (mazi çatı, 14 sîga, İngilizce anlam). Ana ekrana ekleyip çevrimdışı da oynayabilirsin.
+  </div>
+
+</div>
+
+<div class="modal-overlay" id="binaOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="binaModalTitle">
+    <div class="modal-head">
+      <div>
+        <h3 id="binaModalTitle">Bina usulü mazi çekim tablosu</h3>
+        <span class="modal-verb" dir="rtl" lang="ar" id="binaVerbWord"></span>
+      </div>
+      <button class="modal-close" id="binaClose" type="button" aria-label="Kapat">✕</button>
+    </div>
+    <div class="modal-cap" id="binaVerbMeaning"></div>
+    <div class="bina-table-wrap">
+      <table class="bina-table" dir="rtl" id="binaTable"></table>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="badgesOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="badgesModalTitle">
+    <div class="modal-head">
+      <div>
+        <h3 id="badgesModalTitle">Rozetlerim</h3>
+      </div>
+      <button class="modal-close" id="badgesClose" type="button" aria-label="Kapat">✕</button>
+    </div>
+    <div class="modal-cap">Öğrenilen fiil sayısı ve en iyi serine göre kazanılır</div>
+    <div class="badge-grid" id="badgeGrid"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <span class="eyebrow" id="toastText"></span>
+</div>
+
+<script src="verbs.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
